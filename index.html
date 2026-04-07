@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>JORDAN | THE IMMORTAL ARCHIVE</title> 
+  <link rel="preconnect" href="https://fonts.googleapis.com"> 
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:italic,wght@400;900&amp;family=Inter:wght@300;400;900&amp;display=swap" rel="stylesheet"> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script> 
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script> 
+  <style>
+        :root {
+            --bg: #050505;
+            --text: #ffffff;
+            --accent: #ce1141; /* Chicago Red atualizado */
+            --serif: 'Playfair Display', serif;
+            --sans: 'Inter', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* LENIS CSS FIX */
+        html.lenis, html.lenis body { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+
+        html { width: 100%; height: auto; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            width: 100%;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        body.is-loading { overflow: hidden; }
+
+        /* TEXTURA DE FILME */
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05; pointer-events: none; z-index: 10000;
+        }
+
+        /* SPOTLIGHT EFFECT
+        .spotlight {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(206, 17, 65, 0.15) 0%, transparent 40%);
+            pointer-events: none; z-index: 1; mix-blend-mode: screen;
+        } */
+
+        /* CURSOR LUXURY */
+        @media (min-width: 1024px) {
+            body { cursor: none; }
+            #cursor { 
+                position: fixed; width: 8px; height: 8px; background: #fff; 
+                border-radius: 50%; pointer-events: none; z-index: 10001;
+                mix-blend-mode: difference;
+            }
+            #cursor-follower {
+                position: fixed; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3);
+                border-radius: 50%; pointer-events: none; z-index: 10000;
+                display: flex; align-items: center; justify-content: center;
+                transition: transform 0.1s ease-out;
+                mix-blend-mode: difference;
+            }
+        }
+
+        /* CONTAINER VERTICAL */
+        .container { display: block; width: 100%; overflow-x: hidden; }
+
+        section {
+            width: 100%; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 10vw; position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* HERO VIDEO */
+        .hero-video {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: 0; opacity: 0; /* Começa invisível */
+            filter: brightness(0.6) contrast(1.2); /* Estilo cinematográfico */
+        }
+        
+        .hero-content {
+            z-index: 2; text-align: center; 
+            opacity: 0; transform: translateY(50px); /* Começa invisível e deslocado */
+        }
+
+        .bg-text {
+            position: absolute; font-size: 35vw; font-weight: 900;
+            color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+            z-index: 0; white-space: nowrap; pointer-events: none;
+            top: 50%; transform: translateY(-50%);
+        }
+
+        .content {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 100px; align-items: center; z-index: 10; width: 100%;
+        }
+
+        .img-box {
+            position: relative; width: 100%; height: 60vh;
+            background: #111; overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .img-box img {
+            width: 100%; height: 130%; object-fit: cover;
+            filter: grayscale(1) brightness(0.7) contrast(1.2);
+            transition: filter 0.5s ease;
+            will-change: transform; /* Otimização para skew */
+        }
+
+        .img-box:hover img { filter: grayscale(0) brightness(1); }
+
+        .text-box h2 {
+            font-family: var(--serif); font-size: clamp(3rem, 7vw, 9rem);
+            line-height: 0.85; margin-bottom: 2rem;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text; color: transparent;
+        }
+
+        .text-box p {
+            font-size: 15px; line-height: 1.8; color: #aaa;
+            max-width: 400px; border-left: 2px solid var(--accent);
+            padding-left: 20px;
+        }
+
+        .year-label {
+            position: absolute; bottom: 5vh; left: 5vw;
+            font-family: var(--serif); font-style: italic;
+            font-size: 10vw; color: var(--accent); opacity: 0.15;
+            mix-blend-mode: overlay;
+        }
+
+        /* --- NOVA SEÇÃO DE STATS --- */
+        .stats-grid {
+            display: flex; gap: 40px; z-index: 10;
+        }
+        
+        .stat-card {
+            width: 300px; height: 400px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            padding: 30px; text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover { background: var(--accent); border-color: var(--accent); }
+        .stat-card:hover .stat-num { color: #000; }
+        .stat-card:hover .stat-label { color: #000; }
+
+        .stat-num {
+            font-family: var(--sans); font-size: 5rem; font-weight: 900;
+            color: #fff; line-height: 1; margin-bottom: 10px;
+        }
+        .stat-label {
+            font-family: var(--serif); font-size: 1.5rem; font-style: italic;
+            color: #888;
+        }
+
+        /* ASSINATURA */
+        .signature-path {
+            stroke-dasharray: 2000; stroke-dashoffset: 2000;
+            fill: none; stroke: var(--accent); stroke-width: 2;
+        }
+
+        /* UI ELEMENTS */
+        .ui-fixed {
+            position: fixed; bottom: 40px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 50px;
+            align-items: center; z-index: 100; mix-blend-mode: difference;
+        }
+        .progress-container { width: 200px; height: 1px; background: rgba(255,255,255,0.2); }
+        .progress-fill { width: 0%; height: 100%; background: #fff; }
+        .scroll-indicator { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* GLITCH EFFECT */
+        .glitch-active {
+            animation: glitch-anim 0.2s infinite;
+        }
+        @keyframes glitch-anim {
+            0% { transform: skew(0deg); text-shadow: 0 0 0 transparent; }
+            25% { transform: skew(-2deg) translate(-2px, 0); text-shadow: 3px 0 var(--accent), -3px 0 #00ffff; }
+            50% { transform: skew(2deg) translate(2px, 0); text-shadow: -3px 0 var(--accent), 3px 0 #00ffff; }
+            75% { transform: skew(-1deg) translate(-1px, 0); text-shadow: 2px 0 var(--accent), -2px 0 #00ffff; }
+            100% { transform: skew(0deg); text-shadow: 0 0 0 transparent; }
+        }
+
+        /* LOADER */
+        .loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .loader-counter {
+            font-family: var(--sans); font-size: 25vw; font-weight: 900;
+            color: var(--accent); letter-spacing: -1vw;
+        }
+
+        /* FOOTER */
+        footer {
+            width: 100%; padding: 50px 10vw;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: flex-end;
+            position: relative; z-index: 10; background: #050505;
+        }
+        .footer-links a {
+            color: #666; text-decoration: none; margin-right: 20px;
+            font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover { color: var(--accent); }
+        .copyright { color: #444; font-size: 12px; }
+
+        @media (max-width: 1023px) {
+            .container { display: block; width: 100vw; height: auto; }
+            section { height: auto; min-height: 100vh; padding: 100px 20px; border-bottom: 1px solid #222; border-right: none;}
+            .content { grid-template-columns: 1fr; gap: 40px; }
+            .img-box { height: 40vh; }
+            .bg-text { font-size: 50vw; top: 20%; }
+            .stats-grid { flex-direction: column; width: 100%; }
+            .stat-card { width: 100%; height: 200px; }
+            #cursor, #cursor-follower { display: none; }
+        }
+    </style> 
+ </head> 
+ <body class="is-loading"> 
+  <div class="loader">
+   <div class="loader-counter">0</div>
+  </div>
+  <div class="noise"></div> 
+  <div class="spotlight"></div>
+  <div id="cursor"></div> 
+  <div id="cursor-follower"></div> 
+  
+  <div class="ui-fixed"> 
+   <div class="scroll-indicator">Scroll to Explore</div>
+   <div class="progress-container">
+    <div class="progress-fill"></div>
+   </div> 
+   <div class="scroll-indicator">MJ 23</div>
+  </div> 
+
+  <div class="container"> 
+   
+   <section> 
+    <video class="hero-video" muted playsinline>
+        <source src="Assests/1000158293.mp4" type="video/mp4">
+    </video>
+    <div class="hero-content">
+        <h1 style="font-family: var(--serif); font-size: 15vw; font-style: italic; line-height: 0.8; text-shadow: 0 10px 30px rgba(0,0,0,0.5);">The<br>Goat.</h1> 
+        <p style="margin-top: 20px; color: var(--accent); letter-spacing: 5px;">THE IMMORTAL ARCHIVE</p>
+    </div>
+   </section> 
+
+   <section class="era"> 
+    <div class="bg-text">ORIGIN</div> 
+    <div class="content"> 
+     <div class="img-box">
+      <img src="https://th.bing.com/th/id/OIP.kHo_a-R6YtDmLT_VtTmX5QHaF3?w=201&h=159&c=7&r=0&o=7&dpr=3&pid=1.7&rm=3">
+     </div> 
+     <div class="text-box"> 
+      <h2>The Cut</h2> 
+      <p>Rejeitado pelo time da escola, Michael não desistiu. Ele transformou o "não" na fundação do maior império do esporte.</p> 
+     </div> 
+    </div> 
+    <div class="year-label">1978</div> 
+   </section> 
+
+   <section class="era"> 
+    <div class="bg-text">FLYING</div> 
+    <div class="content"> 
+     <div class="text-box"> 
+      <h2>Air Born</h2> 
+      <p>O homem que desafiou as leis da física. Do lance livre ao infinito, Jordan tornou-se o sinônimo de voar.</p> 
+     </div> 
+     <div class="img-box">
+      <img src="https://external-preview.redd.it/9M29qQAwwSzU28omPB7R0pADnE_b9722E_2plexteUk.jpg?width=1200&height=628.272251309&auto=webp&s=f42637189b1690dcfbb9416e9e0fb5555456aa3e">
+     </div> 
+    </div> 
+    <div class="year-label">1988</div> 
+   </section> 
+
+   <section class="era stats-section">
+       <div class="bg-text" style="font-size: 20vw;">STATS</div>
+       <div style="display: flex; flex-direction: column; align-items: center; z-index: 10;">
+           <h2 style="font-family: var(--serif); font-size: 4rem; margin-bottom: 3rem; color: #fff; font-style: italic;">Career Stats</h2>
+       <div class="stats-grid">
+           <div class="stat-card" data-speed="0.8">
+               <div class="stat-num">30.1</div>
+               <div class="stat-label">PPG Career</div>
+           </div>
+           <div class="stat-card" data-speed="1.2">
+               <div class="stat-num">6</div>
+               <div class="stat-label">NBA Titles</div>
+           </div>
+           <div class="stat-card" data-speed="0.9">
+               <div class="stat-num">5</div>
+               <div class="stat-label">MVP Awards</div>
+           </div>
+           <div class="stat-card" data-speed="1.1">
+               <div class="stat-num">10</div>
+               <div class="stat-label">Scoring Titles</div>
+           </div>
+       </div>
+       </div>
+   </section>
+
+   <section class="era"> 
+    <div class="bg-text">ETERNAL</div> 
+    <div class="content"> 
+     <div class="img-box">
+      <img src="https://cdn.newsapi.com.au/image/v1/8387c8dddbfec2f76017f8cb1c91becf?width=1024">
+     </div> 
+     <div class="text-box"> 
+      <h2>Last Dance</h2> 
+      <p>O fim de um ciclo perfeito em 1998. A imortalidade selada com um arremesso final que ecoa até hoje.</p> 
+     </div> 
+    </div> 
+    <div class="year-label">1998</div> 
+   </section> 
+
+   <section> 
+    <div class="quote-text" style="display: flex; flex-direction: column; align-items: center; z-index: 10;">
+      <p style="font-family: var(--serif); font-size: 3vw; margin-bottom: 50px; text-align: center; max-width: 800px;">
+        "I've failed over and over and over again in my life. And that is why I succeed."
+      </p>
+      
+      <svg width="400" height="200" viewBox="0 0 400 200" class="signature">
+          <path class="signature-path" d="M50,120 Q70,40 90,120 L110,60 L130,120 Q150,160 170,100 C190,40 240,40 210,140 Q190,190 240,140 L340,140"></path> 
+          <path class="signature-path" d="M50,120 Q70,40 90,120 L110,60 L130,120 Q150,160 170,100 C190,40 240,40 210,140 Q190,190 240,140 L340,140"></path> 
+          <text x="250" y="160" fill="#ce1141" font-family="var(--sans)" font-size="20">23</text>
+      </svg>
+    </div> 
+   </section> 
+
+   <footer>
+       <div class="footer-links">
+           <a href="https://www.nike.com.br/nav/marca/jordan/tipodeproduto/acessorios/tipodeproduto/roupas&site_id=?utm_source=Bing&utm_medium=cpc&utm_campaign=Bing_SEARCH_Nike_Cal%C3%A7ados&utm_content=Jordan&utm_source=bing&utm_medium=cpc&utm_campaign=Bing_SEARCH_Nike_Cal%C3%A7ados&msclkid=67783aad406a16fbc4d753deebe8e22b" target="_blank">Nike Jordan</a>
+           <a href="https://www.nba.com/history" target="_blank">NBA History</a>
+           <a href="https://www.hoophall.com/" target="_blank">Hall of Fame</a>
+       </div>
+       <div style="text-align: right;">
+           <div class="copyright">© 2025 THE GOAT ARCHIVE. TRIBUTE PAGE.</div>
+           <p style="font-size: 12px; color: #444; margin-top: 5px;">Powered by <a href="https://github.com/BssEric" target="_blank" style="color: var(--accent); text-decoration: none;">BssEric</a></p>
+       </div>
+   </footer>
+  </div> 
+
+  <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // SMOOTH SCROLL (Lenis)
+        const lenis = new Lenis({ 
+            lerp: 0.08, // Mais suave
+            wheelMultiplier: 1, 
+        });
+        lenis.on('scroll', ScrollTrigger.update);
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // LOADER 0-23
+        if (history.scrollRestoration) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0); // Garante inicio no topo
+        let loadObj = { val: 0 };
+        let loadText = document.querySelector(".loader-counter");
+        
+        gsap.to(loadObj, {
+            val: 23,
+            duration: 2.5,
+            ease: "power2.out",
+            onUpdate: () => {
+                loadText.textContent = Math.floor(loadObj.val);
+            },
+            onComplete: () => {
+                gsap.to(".loader", {
+                    yPercent: -100, duration: 1, ease: "power4.inOut",
+                    onComplete: () => {
+                        document.body.classList.remove("is-loading");
+                        lenis.resize();
+                        document.querySelector(".loader").style.display = "none";
+                        ScrollTrigger.refresh();
+
+                        // LÓGICA DO VÍDEO HERO
+                        const video = document.querySelector(".hero-video");
+                        if(video) {
+                            gsap.to(video, { opacity: 1, duration: 1 }); // Aparece o vídeo
+                            video.play().catch(e => console.warn("Video autoplay blocked or failed:", e));
+                            
+                            // Quando o vídeo acabar (dunk), congela e mostra o texto
+                            const showHeroContent = () => {
+                                const h1 = document.querySelector(".hero-content h1");
+                                gsap.to(".hero-content", { opacity: 1, y: 0, duration: 2, ease: "power3.out" });
+                                
+                                // Ativa o glitch
+                                h1.classList.add("glitch-active");
+                                setTimeout(() => h1.classList.remove("glitch-active"), 1000);
+                            };
+
+                            video.onended = showHeroContent;
+                            // Fallback: Se o vídeo der erro, mostra o conteúdo mesmo assim para não travar o site
+                            video.onerror = showHeroContent;
+                        }
+                    }
+                });
+            }
+        });
+
+        const isMobile = window.innerWidth < 1024;
+
+        if(!isMobile) {
+            // CONFIGURAÇÃO VERTICAL DESKTOP
+            const sections = gsap.utils.toArray("section");
+            
+            // Barra de progresso global
+            gsap.to(".progress-fill", {
+                width: "100%",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0
+                }
+            });
+
+            // SKEW EFFECT (Distorção vertical)
+            let proxy = { skew: 0 };
+            let skewSetter = gsap.quickSetter(".img-box img", "skewY", "deg");
+            let clamp = gsap.utils.clamp(-10, 10);
+
+            ScrollTrigger.create({
+                onUpdate: (self) => {
+                    let skew = clamp(self.getVelocity() / -300);
+                    if (Math.abs(skew) > Math.abs(proxy.skew)) {
+                        proxy.skew = skew;
+                        gsap.to(proxy, {
+                            skew: 0, duration: 0.8, ease: "power3", 
+                            overwrite: true, onUpdate: () => skewSetter(proxy.skew)
+                        });
+                    }
+                }
+            });
+
+            // EFEITOS DE PARALLAX E REVEAL
+            sections.forEach(section => {
+                const bg = section.querySelector(".bg-text");
+                const img = section.querySelector(".img-box img");
+                const stats = section.querySelectorAll(".stat-card");
+                const signature = section.querySelector(".signature-path");
+                const content = section.querySelector(".content");
+                const quote = section.querySelector(".quote-text");
+
+                // Texto de fundo (Parallax Vertical)
+                if(bg) {
+                    gsap.fromTo(bg, 
+                        { yPercent: -50, y: -100 },
+                        { yPercent: -50, y: 100, ease: "none", scrollTrigger: { trigger: section, scrub: true } }
+                    );
+                }
+
+                // Fade-in Suave de Conteúdo
+                if(content) {
+                    gsap.from(content.children, {
+                        y: 50, opacity: 0, duration: 1.5, ease: "power4.out", stagger: 0.2,
+                        scrollTrigger: { trigger: content, start: "top 80%" }
+                    });
+                }
+
+                // Fade-in da Citação Final
+                if(quote) {
+                    gsap.from(quote, {
+                        y: 50, opacity: 0, duration: 1.5, ease: "power4.out",
+                        scrollTrigger: { trigger: quote, start: "top 80%" }
+                    });
+                }
+                
+                // Imagens com parallax vertical
+                if(img) {
+                    gsap.to(img, { 
+                        y: 50, scale: 1.1, ease: "none",
+                        scrollTrigger: { trigger: section, scrub: true } 
+                    });
+                }
+
+                // Stats Cards - Reveal
+                if(stats.length > 0) {
+                    gsap.from(stats, {
+                        y: 100, opacity: 0, scale: 0.8,
+                        stagger: 0.1, duration: 0.8, ease: "back.out(1.7)",
+                        scrollTrigger: { trigger: section, start: "top 70%" }
+                    });
+                }
+
+                // Assinatura
+                if(signature) {
+                    gsap.to(signature, {
+                        strokeDashoffset: 0, duration: 2, ease: "power2.inOut",
+                        scrollTrigger: { trigger: section, start: "top 70%" }
+                    });
+                }
+            });
+
+            // CURSOR MAGNÉTICO
+            window.addEventListener('mousemove', (e) => {
+                gsap.to("#cursor", { x: e.clientX, y: e.clientY, duration: 0.1 });
+                gsap.to("#cursor-follower", { x: e.clientX, y: e.clientY, duration: 0.4 });
+                gsap.set(".spotlight", { "--x": e.clientX + "px", "--y": e.clientY + "px" });
+            });
+        } else {
+            // MOBILE: Animações Simples Vertical
+            gsap.utils.toArray("section").forEach(sec => {
+                const elems = sec.querySelectorAll("h2, p, .stat-card");
+                gsap.from(elems, {
+                    opacity: 0, y: 30, stagger: 0.1,
+                    scrollTrigger: { trigger: sec, start: "top 70%" }
+                });
+            });
+        }
+    </script> 
+ 
+
+</body></html>
