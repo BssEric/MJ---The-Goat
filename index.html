@@ -3,6 +3,7 @@
   <meta charset="UTF-8"> 
   <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
   <title>JORDAN | THE IMMORTAL ARCHIVE</title> 
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85' fill='%23ce1141' font-family='serif' font-weight='900'>23</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com"> 
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:italic,wght@400;900&amp;family=Inter:wght@300;400;900&amp;display=swap" rel="stylesheet"> 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script> 
@@ -337,7 +338,6 @@
       
       <svg width="400" height="200" viewBox="0 0 400 200" class="signature">
           <path class="signature-path" d="M50,120 Q70,40 90,120 L110,60 L130,120 Q150,160 170,100 C190,40 240,40 210,140 Q190,190 240,140 L340,140"></path> 
-          <path class="signature-path" d="M50,120 Q70,40 90,120 L110,60 L130,120 Q150,160 170,100 C190,40 240,40 210,140 Q190,190 240,140 L340,140"></path> 
           <text x="250" y="160" fill="#ce1141" font-family="var(--sans)" font-size="20">23</text>
       </svg>
     </div> 
@@ -500,14 +500,6 @@
                         scrollTrigger: { trigger: section, start: "top 70%" }
                     });
                 }
-
-                // Assinatura
-                if(signature) {
-                    gsap.to(signature, {
-                        strokeDashoffset: 0, duration: 2, ease: "power2.inOut",
-                        scrollTrigger: { trigger: section, start: "top 70%" }
-                    });
-                }
             });
 
             // CURSOR MAGNÉTICO
@@ -526,6 +518,19 @@
                 });
             });
         }
+
+        // ANIMAÇÃO DA ASSINATURA (Global: Desktop e Mobile)
+        gsap.utils.toArray(".signature-path").forEach(path => {
+            const length = path.getTotalLength();
+            gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+
+            gsap.to(path, {
+                strokeDashoffset: 0,
+                duration: 2,
+                ease: "power2.inOut",
+                scrollTrigger: { trigger: path, start: "top 85%" }
+            });
+        });
     </script> 
  
 
